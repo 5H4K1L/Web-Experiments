@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infinite Scroll — Web Experiments</title>
+<meta name="description" content="An endless feed of procedurally generated cards, loaded with IntersectionObserver.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1117'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23c8ec2e' font-family='sans-serif' font-weight='bold'>∞</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--lime);width:0;z-index:10}
+  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .post{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);animation:rise .45s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .post .art{height:150px;position:relative}
+  .post .num{position:absolute;top:12px;left:12px;background:rgba(13,17,23,.78);color:var(--lime);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid rgba(200,236,46,.4)}
+  .post .body{padding:18px 20px 20px}
+  .post h2{font-size:19px;margin:0 0 8px;line-height:1.35}
+  .post p{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .skeleton{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+  .skeleton .art{height:150px}
+  .skeleton .lines{padding:18px 20px 20px;display:grid;gap:10px}
+  .shimmer{background:linear-gradient(100deg,var(--panel2) 40%,#27313f 50%,var(--panel2) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite linear}
+  .skeleton .line{height:14px;border-radius:7px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  #sentinel{height:8px}
+  #status{text-align:center;color:var(--muted);padding:26px 0 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+  .spinner{width:34px;height:34px;margin:0 auto 10px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--lime);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #toTop{position:fixed;right:20px;bottom:20px;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
+  #toTop.show{opacity:1;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){
+    .post{animation:none}
+    .shimmer,.spinner{animation:none}
+  }
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../"><span class="mark">&gt;_</span> Web Experiments</a>
+    <nav class="nav">
+      <a href="../">All</a>
+      <a href="../mouse-tracking/">Mouse Tracking</a>
+      <a href="./" aria-current="page">Infinite Scroll</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="eyebrow">Experiment 02</p>
+    <h1>Infinite <span class="accent">Scroll</span></h1>
+    <p class="lede">Keep scrolling — it never runs out. Cards are generated on the spot
+      (no server, no images), and the next batch loads before you reach the bottom.</p>
+
+    <div class="toolbar" role="group" aria-label="Feed controls">
+      <label class="field">Batch size
+        <select id="batchSize">
+          <option value="6">6 cards</option>
+          <option value="9" selected>9 cards</option>
+          <option value="15">15 cards</option>
+          <option value="30">30 cards</option>
+        </select>
+      </label>
+      <label class="field">
+        <input type="checkbox" id="trimToggle">
+        Trim old cards (keep last 60)
+      </label>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="pauseBtn" type="button">Pause loading</button>
+    </div>
+
+    <section class="stats" aria-label="Feed statistics">
+      <div class="stat"><div class="k">Cards loaded</div><div class="v" id="stCount">0</div></div>
+      <div class="stat"><div class="k">Batches</div><div class="v" id="stBatches">0</div></div>
+      <div class="stat"><div class="k">Scrolled</div><div class="v" id="stScroll">0 <small>px</small></div></div>
+      <div class="stat"><div class="k">State</div><div class="v" id="stState" style="font-size:19px;padding-top:5px">loading…</div></div>
+    </section>
+
+    <section class="feed" id="feed" aria-label="Endless card feed"></section>
+    <div id="sentinel" aria-hidden="true"></div>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <p class="note" style="margin-top:10px">
+      How it works: an invisible sentinel sits under the feed. When
+      <code>IntersectionObserver</code> sees it coming (400px early), the next batch is
+      generated after a short fake delay, with skeleton cards holding the space.
+      Pause stops the observer; trimming keeps the DOM light on very long scrolls.
+    </p>
+  </main>
+
+  <footer>
+    <span><a href="../">← All experiments</a></span>
+    <span>🌑 probably tinkering</span>
+  </footer>
+</div>
+
+<button class="btn" id="toTop" type="button" aria-label="Back to top">↑ Top</button>
+<script src="app.js"></script>
+</body>
+</html>
