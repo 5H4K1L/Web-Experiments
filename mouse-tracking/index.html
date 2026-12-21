@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse Tracking — Web Experiments</title>
+<meta name="description" content="Track cursor position, speed, distance, clicks and a dwell heatmap on a canvas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1117'/><circle cx='50' cy='50' r='26' fill='none' stroke='%23c8ec2e' stroke-width='8'/><circle cx='50' cy='50' r='7' fill='%23c8ec2e'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  #stage{position:relative;height:min(62vh,560px);min-height:340px;overflow:hidden;cursor:crosshair;touch-action:none}
+  #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none;text-align:center;padding:20px;transition:opacity .3s}
+  #hint.gone{opacity:0}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .seg button{background:transparent;color:var(--muted);border:0;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--lime);color:#0d1117;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../"><span class="mark">&gt;_</span> Web Experiments</a>
+    <nav class="nav">
+      <a href="../">All</a>
+      <a href="./" aria-current="page">Mouse Tracking</a>
+      <a href="../infinite-scroll/">Infinite Scroll</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="eyebrow">Experiment 01</p>
+    <h1>Mouse <span class="accent">Tracking</span></h1>
+    <p class="lede">Move around inside the box. The trail fades, the heatmap remembers,
+      and every click leaves a ring. Works with touch, too.</p>
+
+    <div class="toolbar" role="group" aria-label="View controls">
+      <div class="seg" role="group" aria-label="View mode">
+        <button type="button" data-mode="trail" aria-pressed="true">Trail</button>
+        <button type="button" data-mode="heatmap" aria-pressed="false">Heatmap</button>
+        <button type="button" data-mode="both" aria-pressed="false">Both</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="pauseBtn" type="button">Pause</button>
+      <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+      <button class="btn" id="exportBtn" type="button">Export JSON</button>
+    </div>
+
+    <section class="stats" aria-label="Live statistics">
+      <div class="stat"><div class="k">Position</div><div class="v" id="stPos">—</div></div>
+      <div class="stat"><div class="k">Speed</div><div class="v" id="stSpeed">0 <small>px/s</small></div></div>
+      <div class="stat"><div class="k">Distance</div><div class="v" id="stDist">0 <small>px</small></div></div>
+      <div class="stat"><div class="k">Clicks</div><div class="v" id="stClicks">0</div></div>
+      <div class="stat"><div class="k">Idle</div><div class="v" id="stIdle">0.0 <small>s</small></div></div>
+    </section>
+
+    <div class="panel" id="stage">
+      <canvas id="heat"></canvas>
+      <canvas id="draw"></canvas>
+      <div id="hint"><p>👆 Move your mouse or finger in here</p></div>
+    </div>
+
+    <p class="note" style="margin-top:16px">
+      How it works: <code>pointermove</code> events feed a fading trail on one canvas,
+      while a coarse grid quietly counts how long the cursor dwells in each cell —
+      that grid becomes the heatmap. Export saves the raw points, clicks and grid as JSON.
+      Nothing leaves your browser.
+    </p>
+  </main>
+
+  <footer>
+    <span><a href="../">← All experiments</a></span>
+    <span>🌑 probably tinkering</span>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
